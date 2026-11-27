@@ -131,27 +131,34 @@ footer {
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "data", "creditcard.csv")
 
-
 # =========================================================
 # 2. LOAD AND CLEAN DATASET
 # =========================================================
 
+DATA_URL = (
+    "https://huggingface.co/datasets/"
+    "David-Egea/Creditcard-fraud-detection/"
+    "resolve/main/creditcard.csv"
+)
+
 @st.cache_data
 def load_data():
-    data = pd.read_csv(DATA_PATH)
+    if os.path.exists(DATA_PATH):
+        data = pd.read_csv(DATA_PATH)
+    else:
+        data = pd.read_csv(DATA_URL)
+
     data = data.drop_duplicates()
     return data
 
-
 try:
-    df = load_data()
-except FileNotFoundError:
-    st.error(
-        "Dataset not found. Please ensure creditcard.csv "
-        "is inside the data folder."
-    )
-    st.stop()
+    with st.spinner("Loading transaction dataset..."):
+        df = load_data()
 
+except Exception as e:
+    st.error(f"Unable to load dataset: {e}")
+    st.stop()
+    
 # =========================================================
 # 3. SIDEBAR
 # =========================================================
